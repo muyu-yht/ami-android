@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- 单色层：秘书头像剪影（系统主题图标会自动着色） -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,26m-12,0a12,12 0,1,0 24,0a12,12 0,1,0 -24,0" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M28,86C28,60 40,47 54,47C68,47 80,60 80,86Z" />
+    <path
+        android:fillColor="#00000000"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="3"
+        android:strokeLineCap="round"
+        android:pathData="M40,36C44,41 64,41 68,36" />
+</vector>

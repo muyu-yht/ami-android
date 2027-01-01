@@ -1,0 +1,22 @@
+# Gradle / Android build caches and outputs
+源码/android/.gradle/
+源码/android/.kotlin/
+源码/android/**/build/
+源码/android/local.properties
+
+# Web dependencies and logs
+源码/android/web-src/node_modules/
+*.log
+
+# Signing material must never be committed
+签名/
+*.keystore
+*.jks
+*.p12
+keystore.properties
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db

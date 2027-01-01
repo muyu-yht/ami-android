@@ -1,0 +1,353 @@
+'use strict';
+
+// 服务商预设（v1.0.3）
+// ------------------------------------------------------------------
+// 三类预设：
+//   FREE_PRESETS  有免费模型 / 免费额度的平台（设置页排最前，打「免费」标记）
+//   OTHER_PRESETS 常规按量计费平台 + 自定义 OpenAI 兼容接口（common=true 为默认展开的常用 6 家 + 自定义）
+//   LOCAL_PRESETS 离线本地推理服务（阿秘不内置模型，只预置本机端点与下载指引）
+// 地址与免费政策核对时间：2026-12-28；平台政策随时可能调整，以各平台控制台实时为准。
+// 免费预期只是“优先尝试顺序”，保存后仍以实际拉取到的模型列表为准。
+// 仅收录核验过“OpenAI 兼容 Chat Completions”地址的服务商：
+//   排除 GitHub Models（2026-07-30 停服）、Perplexity（Agent/Responses API 非标准兼容）、Azure OpenAI（需 deployment + api-version，暂列候选）。
+
+const FREE_PRESETS = [
+  {
+    id: 'zhipu',
+    name: '智谱 GLM',
+    badge: '免费',
+    protocol: 'openai',
+    baseUrl: 'https://open.bigmodel.cn/api/paas/v4',
+    hint: 'glm-4.7-flash 长期免费，粘贴 Key 即用',
+    freeNote: 'glm-4.7-flash 免费',
+    freeModels: ['glm-4.7-flash'],
+    signup: 'https://open.bigmodel.cn',
+    docs: 'https://docs.bigmodel.cn/cn/guide/models/free/glm-4.7-flash',
+  },
+  {
+    id: 'agnes',
+    name: 'Agnes AI',
+    badge: '免费',
+    protocol: 'openai',
+    baseUrl: 'https://api.agnes-ai.cn/v1',
+    hint: 'agnes-3.0-flash 当前免费；国际站 apihub.agnes-ai.com/v1',
+    freeNote: 'agnes-3.0-flash 当前免费',
+    freeModels: ['agnes-3.0-flash'],
+    signup: 'https://platform.agnes-ai.cn',
+    docs: 'https://wiki.agnes-ai.cn/zh-Hans/docs/pricing',
+  },
+  {
+    id: 'siliconflow',
+    name: '硅基流动',
+    badge: '免费',
+    protocol: 'openai',
+    baseUrl: 'https://api.siliconflow.cn/v1',
+    hint: '部分开源模型标「免费」，如 DeepSeek-R1 蒸馏版、Qwen2.5-7B',
+    freeNote: '多款开源模型免费',
+    freeModels: ['deepseek-ai/DeepSeek-R1-0528-Qwen3-8B', 'Qwen/Qwen2.5-7B-Instruct'],
+    signup: 'https://cloud.siliconflow.cn',
+    docs: 'https://docs.siliconflow.com/quickstart/models',
+  },
+  {
+    id: 'modelscope',
+    name: '魔搭 ModelScope',
+    badge: '免费',
+    protocol: 'openai',
+    baseUrl: 'https://api-inference.modelscope.cn/v1',
+    hint: '每天领魔粒免费推理；Key 填访问令牌（ms- 开头）',
+    freeNote: '每日魔粒免费推理',
+    freeModels: [],
+    signup: 'https://modelscope.cn',
+    docs: 'https://modelscope.cn',
+  },
+  {
+    id: 'qianfan',
+    name: '百度千帆 · 文心',
+    badge: '免费',
+    protocol: 'openai',
+    baseUrl: 'https://qianfan.baidubce.com/v2',
+    hint: 'ERNIE Speed / Lite 系列长期免费（需实名）',
+    freeNote: 'ERNIE Speed / Lite 免费',
+    freeModels: [],
+    signup: 'https://console.bce.baidu.com/qianfan',
+    docs: 'https://cloud.baidu.com',
+  },
+  {
+    id: 'spark',
+    name: '讯飞星火 Lite',
+    badge: '免费',
+    protocol: 'openai',
+    baseUrl: 'https://spark-api-open.xf-yun.com/v1',
+    hint: 'Lite 免费；Key 填控制台的 APIPassword',
+    freeNote: 'Spark Lite 免费',
+    freeModels: ['lite'],
+    signup: 'https://console.xfyun.cn',
+    docs: 'https://www.xfyun.cn',
+  },
+  {
+    id: 'openrouter',
+    name: 'OpenRouter',
+    badge: '免费',
+    protocol: 'openai',
+    baseUrl: 'https://openrouter.ai/api/v1',
+    hint: '免费模型以 :free 结尾，openrouter/free 自动路由',
+    freeNote: ':free 模型免费（限速）',
+    freeModels: ['openrouter/free'],
+    signup: 'https://openrouter.ai',
+    docs: 'https://openrouter.ai/collections/free-models',
+  },
+  {
+    id: 'gemini',
+    name: 'Google Gemini',
+    badge: '免费',
+    protocol: 'openai',
+    baseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+    hint: 'AI Studio 免费档（有速率限制，国内网络需自备访问条件）',
+    freeNote: 'AI Studio 免费档',
+    freeModels: [],
+    signup: 'https://aistudio.google.com',
+    docs: 'https://ai.google.dev/gemini-api/docs/openai',
+  },
+  {
+    id: 'groq',
+    name: 'Groq',
+    badge: '免费',
+    protocol: 'openai',
+    baseUrl: 'https://api.groq.com/openai/v1',
+    hint: '免费档含 gpt-oss-120b / gpt-oss-20b（每日限额）',
+    freeNote: 'gpt-oss 系列免费档',
+    freeModels: ['openai/gpt-oss-120b', 'openai/gpt-oss-20b'],
+    signup: 'https://console.groq.com/keys',
+    docs: 'https://console.groq.com/docs/rate-limits',
+  },
+  {
+    id: 'nvidia',
+    name: 'NVIDIA NIM',
+    badge: '免费',
+    protocol: 'openai',
+    baseUrl: 'https://integrate.api.nvidia.com/v1',
+    hint: '官方称全部模型有免费试用额度，需注册并获取 Key（实测以官网为准）',
+    freeNote: '开发者免费试用额度',
+    freeModels: [],
+    signup: 'https://build.nvidia.com/settings/api-keys',
+    docs: 'https://build.nvidia.com',
+  },
+];
+
+const OTHER_PRESETS = [
+  // ---- 常用（默认展开）----
+  {
+    id: 'deepseek',
+    name: 'DeepSeek',
+    common: true,
+    protocol: 'openai',
+    baseUrl: 'https://api.deepseek.com/v1',
+    hint: '常用模型：deepseek-chat、deepseek-reasoner',
+    docs: 'https://platform.deepseek.com',
+  },
+  {
+    id: 'doubao',
+    name: '豆包 · 火山方舟',
+    common: true,
+    protocol: 'openai',
+    baseUrl: 'https://ark.cn-beijing.volces.com/api/v3',
+    hint: '模型名填方舟控制台的模型 ID / 接入点 ID（如 doubao-seed-…）',
+    docs: 'https://ark.volcengine.com',
+  },
+  {
+    id: 'qwen',
+    name: '通义千问 · 阿里百炼',
+    common: true,
+    protocol: 'openai',
+    baseUrl: 'https://dashscope.aliyuncs.com/compatible-mode/v1',
+    hint: '旧共享域名或 2026 业务空间专属域名均可，详见使用说明',
+    docs: 'https://bailian.console.aliyun.com',
+  },
+  {
+    id: 'kimi',
+    name: 'Kimi · 月之暗面',
+    common: true,
+    protocol: 'openai',
+    baseUrl: 'https://api.moonshot.cn/v1',
+    hint: '常用模型：kimi-k2、moonshot-v1 系列',
+    docs: 'https://platform.moonshot.cn',
+  },
+  {
+    id: 'openai',
+    name: 'OpenAI',
+    common: true,
+    protocol: 'openai',
+    baseUrl: 'https://api.openai.com/v1',
+    hint: 'GPT 系列模型，模型名以控制台为准；国内网络需自备访问条件',
+    docs: 'https://platform.openai.com',
+  },
+  {
+    id: 'claude',
+    name: 'Anthropic Claude',
+    common: true,
+    protocol: 'anthropic',
+    baseUrl: 'https://api.anthropic.com',
+    hint: '走原生 Messages 协议（非 OpenAI 兼容）',
+    docs: 'https://platform.claude.com',
+  },
+  {
+    id: 'custom',
+    name: '自定义（OpenAI 兼容）',
+    common: true,
+    protocol: 'openai',
+    baseUrl: '',
+    hint: '填写任意 OpenAI Chat Completions 兼容接口（含 /v1）',
+    docs: '',
+  },
+  // ---- 更多（默认折叠，可搜索 / 展开）----
+  {
+    id: 'tokenhub',
+    name: '腾讯云 TokenHub（混元等）',
+    protocol: 'openai',
+    baseUrl: 'https://tokenhub.tencentmaas.com/v1',
+    hint: '聚合混元、DeepSeek、GLM、Kimi 等；广州地域接入点，国际站 tokenhub-intl.tencentmaas.com',
+    docs: 'https://cloud.tencent.com/document/product/1823/130058',
+  },
+  {
+    id: 'minimax',
+    name: 'MiniMax',
+    protocol: 'openai',
+    baseUrl: 'https://api.minimax.cn/v1',
+    hint: '常用模型 MiniMax-M3 / M2.7 等；国际站 api.minimax.io/v1',
+    docs: 'https://platform.minimaxi.com',
+  },
+  {
+    id: 'stepfun',
+    name: '阶跃星辰 StepFun',
+    protocol: 'openai',
+    baseUrl: 'https://api.stepfun.com/v1',
+    hint: '常用模型 step-5、step-3.5-flash 等；国际站 api.stepfun.ai/v1',
+    docs: 'https://platform.stepfun.com',
+  },
+  {
+    id: 'sensenova',
+    name: '商汤日日新',
+    protocol: 'openai',
+    baseUrl: 'https://token.sensenova.cn/v1',
+    hint: 'Token Plan 接入点；模型名如 sensenova-6.x-flash 等，以控制台为准',
+    docs: 'https://platform.sensenova.cn',
+  },
+  {
+    id: 'baichuan',
+    name: '百川智能',
+    protocol: 'openai',
+    baseUrl: 'https://api.baichuan-ai.com/v1',
+    hint: '常用模型 Baichuan-M3、Baichuan4-Turbo 等',
+    docs: 'https://platform.baichuan-ai.com',
+  },
+  {
+    id: 'yi',
+    name: '零一万物',
+    protocol: 'openai',
+    baseUrl: 'https://api.lingyiwanwu.com/v1',
+    hint: '常用模型 yi-lightning',
+    docs: 'https://platform.lingyiwanwu.com',
+  },
+  {
+    id: 'xai',
+    name: 'xAI Grok',
+    protocol: 'openai',
+    baseUrl: 'https://api.x.ai/v1',
+    hint: 'Grok 系列模型（以官网为准）；国内网络需自备访问条件',
+    docs: 'https://console.x.ai',
+  },
+  {
+    id: 'mistral',
+    name: 'Mistral',
+    protocol: 'openai',
+    baseUrl: 'https://api.mistral.ai/v1',
+    hint: '常用模型 mistral-large / mistral-small 系列',
+    docs: 'https://console.mistral.ai',
+  },
+  {
+    id: 'cohere',
+    name: 'Cohere',
+    protocol: 'openai',
+    baseUrl: 'https://api.cohere.ai/compatibility/v1',
+    hint: '走官方 OpenAI 兼容端点；常用模型 command 系列',
+    docs: 'https://dashboard.cohere.com',
+  },
+  {
+    id: 'cerebras',
+    name: 'Cerebras',
+    protocol: 'openai',
+    baseUrl: 'https://api.cerebras.ai/v1',
+    hint: '高速开源模型托管：gpt-oss-120b、Qwen 系列等',
+    docs: 'https://cloud.cerebras.ai',
+  },
+];
+
+const LOCAL_PRESETS = [
+  {
+    id: 'ollama',
+    name: 'Ollama（本机）',
+    badge: '离线',
+    protocol: 'openai',
+    baseUrl: 'http://127.0.0.1:11434/v1',
+    hint: '默认端口 11434；无 Key，表单已替你填好占位',
+    freeNote: '装完 Ollama 并拉取模型后即可用',
+    download: 'https://ollama.com/download',
+    library: 'https://ollama.com/library',
+  },
+  {
+    id: 'lmstudio',
+    name: 'LM Studio（本机）',
+    badge: '离线',
+    protocol: 'openai',
+    baseUrl: 'http://127.0.0.1:1234/v1',
+    hint: '默认端口 1234；需在 LM Studio 里开启 Local Server',
+    freeNote: '图形界面下载并运行 GGUF 模型',
+    download: 'https://lmstudio.ai',
+    library: 'https://lmstudio.ai',
+  },
+  {
+    id: 'llamacpp',
+    name: 'llama.cpp（本机）',
+    badge: '离线',
+    protocol: 'openai',
+    baseUrl: 'http://127.0.0.1:8080/v1',
+    hint: '先运行 llama-server（默认端口 8080），适合加载 GGUF 模型',
+    freeNote: '进阶玩家，直接用 GGUF 文件',
+    download: 'https://github.com/ggml-org/llama.cpp',
+    library: 'https://huggingface.co/models?library=gguf',
+  },
+];
+
+// 离线模型下载地址与三步指引（只给地址，不内置模型）
+const OFFLINE_GUIDE = {
+  intro:
+    '阿秘不内置离线模型（模型动辄数 GB，内置会拖慢更新）。想断网也能用：自己装一个本机推理引擎并下载模型，再回来点一下就能接入。',
+  steps: [
+    '① 装引擎：Ollama 最简单（装完即用）；LM Studio 有图形界面；llama.cpp 适合直接加载 GGUF 文件',
+    '② 下模型：推荐中文能力好的 7B–14B 量化版（如 Qwen、DeepSeek-R1 蒸馏、GLM 系列），显存越充足可选越大',
+    '③ 回这里点「检测本机离线服务」，识别到引擎后一键接入并自动分配模型档位',
+  ],
+  links: [
+    { id: 'ollama-dl', name: 'Ollama 下载', desc: 'Windows / macOS / Linux 安装包', url: 'https://ollama.com/download' },
+    { id: 'ollama-lib', name: 'Ollama 模型库', desc: '一条命令拉取，如 ollama pull qwen3:8b', url: 'https://ollama.com/library' },
+    { id: 'lmstudio', name: 'LM Studio', desc: '图形化下载、运行 GGUF 模型', url: 'https://lmstudio.ai' },
+    { id: 'llamacpp', name: 'llama.cpp', desc: 'llama-server 默认端口 8080', url: 'https://github.com/ggml-org/llama.cpp' },
+    { id: 'modelscope', name: '魔搭 ModelScope', desc: '国内直连，站内搜索 GGUF 量化模型', url: 'https://modelscope.cn/models' },
+    { id: 'hf-gguf', name: 'Hugging Face（GGUF）', desc: 'GGUF 量化模型集合', url: 'https://huggingface.co/models?library=gguf' },
+  ],
+};
+
+const PROVIDER_PRESETS = [...FREE_PRESETS, ...OTHER_PRESETS, ...LOCAL_PRESETS];
+
+function findPreset(id) {
+  return PROVIDER_PRESETS.find((p) => p.id === id) || null;
+}
+
+module.exports = {
+  FREE_PRESETS,
+  OTHER_PRESETS,
+  LOCAL_PRESETS,
+  OFFLINE_GUIDE,
+  PROVIDER_PRESETS,
+  findPreset,
+};

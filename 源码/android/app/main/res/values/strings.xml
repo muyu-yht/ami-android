@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">阿秘</string>
+    <string name="widget_today_desc">在桌面查看今日待办与日程概览，一键进入待办或问阿秘</string>
+    <string name="widget_quick_desc">桌面快速记录入口：一键新建待办或问阿秘</string>
+</resources>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#FFFBF3" />
+    <title>阿秘</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+    <link rel="stylesheet" href="./css/mobile.css" />
+  </head>
+  <body>
+    <div id="app">
+      <aside class="sidebar" aria-hidden="true">
+        <div class="brand">
+          <div class="seal">秘</div>
+          <div class="brand-text">
+            <div class="brand-name">阿秘</div>
+            <div class="brand-sub">私人 AI 秘书</div>
+          </div>
+        </div>
+        <nav class="nav" id="nav">
+          <button class="nav-item" data-page="today"><span class="nav-ico" data-icon="sun"></span><span>今日</span></button>
+          <button class="nav-item" data-page="search"><span class="nav-ico" data-icon="search"></span><span>搜索</span></button>
+          <button class="nav-item" data-page="chat"><span class="nav-ico" data-icon="message"></span><span>对话</span></button>
+          <button class="nav-item" data-page="schedule"><span class="nav-ico" data-icon="calendar"></span><span>日程</span></button>
+          <button class="nav-item" data-page="todo"><span class="nav-ico" data-icon="check-square"></span><span>待办</span></button>
+          <button class="nav-item" data-page="write"><span class="nav-ico" data-icon="pen"></span><span>文书</span></button>
+          <button class="nav-item" data-page="minutes"><span class="nav-ico" data-icon="file-text"></span><span>纪要</span></button>
+          <button class="nav-item" data-page="memory"><span class="nav-ico" data-icon="bookmark"></span><span>记忆</span></button>
+          <button class="nav-item" data-page="contacts"><span class="nav-ico" data-icon="users"></span><span>联系人</span></button>
+          <button class="nav-item" data-page="stats"><span class="nav-ico" data-icon="chart"></span><span>统计</span></button>
+        </nav>
+        <div class="side-foot">
+          <div class="model-chip" id="modelChip" title="当前模型"><span class="dot"></span><span id="modelChipText">未接入模型</span></div>
+          <button class="nav-item" data-page="settings"><span class="nav-ico" data-icon="sliders"></span><span>设置</span></button>
+        </div>
+      </aside>
+
+      <section class="main">
+        <header class="titlebar" aria-hidden="true">
+          <div class="titlebar-drag"><span id="tbDate" class="tb-date"></span></div>
+          <div class="win-btns">
+            <button class="win-btn" id="winMin" title="最小化"><span data-icon="min"></span></button>
+            <button class="win-btn" id="winMax" title="最大化"><span data-icon="max"></span></button>
+            <button class="win-btn win-close" id="winClose" title="关闭"><span data-icon="x"></span></button>
+          </div>
+        </header>
+        <main id="view" class="view" tabindex="-1"></main>
+      </section>
+    </div>
+
+    <nav class="m-tabbar" id="mTabbar" aria-label="主导航">
+      <button class="m-tab" type="button" data-tab="today">
+        <span class="m-tab-ico" data-micon="sun"></span><span class="m-tab-label">今日</span>
+      </button>
+      <button class="m-tab" type="button" data-tab="chat">
+        <span class="m-tab-ico" data-micon="message"></span><span class="m-tab-label">对话</span>
+      </button>
+      <button class="m-tab" type="button" data-tab="search">
+        <span class="m-tab-ico" data-micon="search"></span><span class="m-tab-label">问阿秘</span>
+      </button>
+      <button class="m-tab" type="button" data-tab="workbench">
+        <span class="m-tab-ico" data-micon="grid"></span><span class="m-tab-label">工作台</span>
+      </button>
+    </nav>
+
+    <div id="toast-root" class="toast-root"></div>
+    <div id="modal-root"></div>
+
+    <script src="./js/icons.js"></script>
+    <script src="./js/dom.js"></script>
+    <script src="./js/avatar.js"></script>
+    <script src="./js/diag.js"></script>
+    <script src="./js/viz.js"></script>
+    <script src="./js/chat-stream.js"></script>
+    <script src="./js/views/today.js"></script>
+    <script src="./js/views/search.js"></script>
+    <script src="./js/views/chat.js"></script>
+    <script src="./js/views/schedule.js"></script>
+    <script src="./js/views/todo.js"></script>
+    <script src="./js/views/write.js"></script>
+    <script src="./js/views/minutes.js"></script>
+    <script src="./js/views/memory.js"></script>
+    <script src="./js/views/contacts.js"></script>
+    <script src="./js/views/stats.js"></script>
+    <script src="./js/views/settings.js"></script>
+    <script src="./js/backend.bundle.js"></script>
+    <script src="./js/app.js"></script>
+    <script src="./js/mobile.js"></script>
+  </body>
+</html>
